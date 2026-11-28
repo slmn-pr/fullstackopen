@@ -15,12 +15,16 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "cross-env NODE_ENV=test node --test",
     "dev": "node --watch index.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "supertest": "^7.3.2"
   }
 }
