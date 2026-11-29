@@ -120,6 +120,33 @@ test("Create blog without url is rejected", async () => {
   await api.post("/api/blogs").send(newBlog).expect(400);
 });
 
+test("Delete a blog, with status 204", async () => {
+  const beforeBlogs = await api
+    .get("/api/blogs")
+    .expect(200)
+    .expect("Content-Type", /application\/json/);
+
+  const newBlog = createTestNewBlog();
+  const addedBlog = await api
+    .post("/api/blogs")
+    .send(newBlog)
+    .expect(201)
+    .expect("Content-Type", /application\/json/);
+
+  // Delete created blog
+  await api.delete(`/api/blogs/${addedBlog.body.id}`).expect(204);
+
+  const afterBlogs = await api
+    .get("/api/blogs")
+    .expect(200)
+    .expect("Content-Type", /application\/json/);
+
+  const deletedBlog = await Blog.findById(addedBlog.body.id);
+  assert.strictEqual(deletedBlog, null);
+
+  assert.strictEqual(afterBlogs.body.length, beforeBlogs.body.length);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
