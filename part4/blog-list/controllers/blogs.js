@@ -7,6 +7,11 @@ blogRouter.get("/", async (request, response) => {
 });
 
 blogRouter.post("/", async (request, response) => {
+  const { title, url } = request.body;
+
+  if (!title) return response.status(400).json({ error: "Title is missing!" });
+  if (!url) return response.status(400).json({ error: "Url is missing!" });
+
   const blog = new Blog(request.body);
 
   const result = await blog.save();

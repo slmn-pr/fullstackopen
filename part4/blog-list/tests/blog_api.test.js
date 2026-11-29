@@ -5,6 +5,15 @@ const supertest = require("supertest");
 const app = require("../app");
 const Blog = require("../models/blog");
 
+function createTestNewBlog(title, author, url, likes = 0) {
+  return {
+    title: title || `New Test - ${new Date()}`,
+    author: author || "Salman dev",
+    url: url || "https://example.com",
+    likes: likes ?? Math.round(Math.random() * 100),
+  };
+}
+
 const { MONGODB_URI } = require("../utils/config");
 
 const api = supertest(app);
@@ -57,12 +66,7 @@ test("Blogs have an id instead of _id identifier", async () => {
 });
 
 test("Successfully add a new blog, and increase blogs in database", async () => {
-  const newBlog = {
-    title: `New Test - ${new Date()}`,
-    author: "Salman dev",
-    url: "https://example.com",
-    likes: Math.round(Math.random() * 100),
-  };
+  const newBlog = createTestNewBlog();
 
   const response = await api
     .post("/api/blogs")
@@ -90,11 +94,8 @@ test("Successfully add a new blog, and increase blogs in database", async () => 
 });
 
 test("If likes is missing, default set to 0", async () => {
-  const newBlog = {
-    title: `New Test - ${new Date()}`,
-    author: "Salman dev",
-    url: "https://example.com",
-  };
+  const newBlog = createTestNewBlog();
+  delete newBlog.likes;
 
   const response = await api
     .post("/api/blogs")
@@ -103,6 +104,20 @@ test("If likes is missing, default set to 0", async () => {
     .expect("Content-Type", /application\/json/);
 
   assert.strictEqual(response.body.likes, 0);
+});
+
+test("Create blog without title is rejected", async () => {
+  const newBlog = createTestNewBlog();
+  delete newBlog.title;
+
+  await api.post("/api/blogs").send(newBlog).expect(400);
+});
+
+test("Create blog without url is rejected", async () => {
+  const newBlog = createTestNewBlog();
+  delete newBlog.url;
+
+  await api.post("/api/blogs").send(newBlog).expect(400);
 });
 
 after(async () => {
