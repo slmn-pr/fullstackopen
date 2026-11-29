@@ -15,6 +15,7 @@ function createTestNewBlog(title, author, url, likes = 0) {
 }
 
 const { MONGODB_URI } = require("../utils/config");
+const { createSecureContext } = require("node:tls");
 
 const api = supertest(app);
 
@@ -145,6 +146,33 @@ test("Delete a blog, with status 204", async () => {
   assert.strictEqual(deletedBlog, null);
 
   assert.strictEqual(afterBlogs.body.length, beforeBlogs.body.length);
+});
+
+test("Update a blog, change likes", async () => {
+  const newBlog = createTestNewBlog(
+    "Test blog",
+    "Salman dev",
+    "http://example.com",
+    5,
+  );
+
+  const addedBlog = await api
+    .post("/api/blogs")
+    .send(newBlog)
+    .expect(201)
+    .expect("Content-Type", /application\/json/);
+
+  // update likes
+  const updatedBlog = await api
+    .put(`/api/blogs/${addedBlog.body.id}`)
+    .send({ likes: 25 })
+    .expect(200);
+
+  assert.strictEqual(updatedBlog.body.id, addedBlog.body.id);
+
+  // Get from database
+  const blog = await Blog.findById(addedBlog.body.id);
+  assert.strictEqual(blog.likes, updatedBlog.body.likes);
 });
 
 after(async () => {
