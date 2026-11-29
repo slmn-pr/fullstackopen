@@ -23,6 +23,28 @@ Content-Type: application/json
     "name": "Salman Soleimanpour" 
 }
 
+### Create a user - short username
+POST http://localhost:3001/api/users
+Content-Type: application/json
+
+{
+    "username": "sl",
+    "password": "12345678",
+    "name": "Salman Soleimanpour" 
+}
+
+
+### Create a user - short password
+POST http://localhost:3001/api/users
+Content-Type: application/json
+
+{
+    "username": "slmnpr13",
+    "password": "1",
+    "name": "Salman Soleimanpour" 
+}
+
+
 
 ### Get all users
 GET http://localhost:3001/api/users

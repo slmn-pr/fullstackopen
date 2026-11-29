@@ -14,12 +14,21 @@ userRouter.post("/", async (request, response) => {
   if (!password)
     return response.status(400).json({ error: "Password is missing" });
 
+  if (username.length < 3)
+    return response
+      .status(400)
+      .json({ error: "Username must be at least 3 characters long" });
+
+  if (password.length < 3)
+    return response
+      .status(400)
+      .json({ error: "Password must be at least 3 characters long" });
+
   const isUsernameExist = await User.findOne({ username });
   if (isUsernameExist)
     return response.status(409).json({ error: "Username already exists" });
 
   const hashPassword = await bcrypt.hash(password, SALT_ROUND);
-
   const newUser = new User({
     username,
     name,
@@ -28,7 +37,7 @@ userRouter.post("/", async (request, response) => {
 
   const result = await newUser.save();
 
-  if (result) return response.status(201).json(result);
+  return response.status(201).json(result);
 });
 
 userRouter.get("/", async (request, response) => {
