@@ -49,6 +49,13 @@ test("Fetch blog list", async () => {
   assert.strictEqual(response.body.length, initialBlogs.length);
 });
 
+test("Blogs have an id instead of _id identifier", async () => {
+  const response = await api.get("/api/blogs");
+
+  assert.ok(response.body[0].id);
+  assert.strictEqual(response.body[0]._id, undefined);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
