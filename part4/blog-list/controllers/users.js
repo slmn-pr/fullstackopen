@@ -6,6 +6,7 @@ const User = require("../models/users");
 
 const userRouter = express.Router();
 
+// Create a new user
 userRouter.post("/", async (request, response) => {
   const { username, password, name } = request.body;
   if (!username)
@@ -40,8 +41,9 @@ userRouter.post("/", async (request, response) => {
   return response.status(201).json(result);
 });
 
+// Get all users
 userRouter.get("/", async (request, response) => {
-  const users = await User.find({});
+  const users = await User.find({}).populate("blogs");
   return response.status(200).json(users);
 });
 
