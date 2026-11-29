@@ -89,6 +89,22 @@ test("Successfully add a new blog, and increase blogs in database", async () => 
   assert.strictEqual(savedBlog.likes, newBlog.likes);
 });
 
+test("If likes is missing, default set to 0", async () => {
+  const newBlog = {
+    title: `New Test - ${new Date()}`,
+    author: "Salman dev",
+    url: "https://example.com",
+  };
+
+  const response = await api
+    .post("/api/blogs")
+    .send(newBlog)
+    .expect(201)
+    .expect("Content-Type", /application\/json/);
+
+  assert.strictEqual(response.body.likes, 0);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
