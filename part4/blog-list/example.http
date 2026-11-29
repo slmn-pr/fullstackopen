@@ -11,3 +11,18 @@ Content-Type: application/json
     "url": "https://example.blog.com",
     "likes": 7
 }
+
+
+### Create a user
+POST http://localhost:3001/api/users
+Content-Type: application/json
+
+{
+    "username": "slmnpr",
+    "password": "123",
+    "name": "Salman Soleimanpour" 
+}
+
+
+### Get all users
+GET http://localhost:3001/api/users

@@ -6,7 +6,10 @@ const MONGODB_URI =
     ? process.env.TEST_MONGODB_URI
     : process.env.MONGODB_URI;
 
+const SALT_ROUND = 10;
+
 module.exports = {
   PORT,
   MONGODB_URI,
+  SALT_ROUND,
 };
