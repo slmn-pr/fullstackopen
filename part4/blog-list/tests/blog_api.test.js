@@ -56,6 +56,39 @@ test("Blogs have an id instead of _id identifier", async () => {
   assert.strictEqual(response.body[0]._id, undefined);
 });
 
+test("Successfully add a new blog, and increase blogs in database", async () => {
+  const newBlog = {
+    title: `New Test - ${new Date()}`,
+    author: "Salman dev",
+    url: "https://example.com",
+    likes: Math.round(Math.random() * 100),
+  };
+
+  const response = await api
+    .post("/api/blogs")
+    .send(newBlog)
+    .expect(201)
+    .expect("Content-Type", /application\/json/);
+
+  assert.ok(response.body.id);
+  assert.strictEqual(response.body.title, newBlog.title);
+  assert.strictEqual(response.body.author, newBlog.author);
+  assert.strictEqual(response.body.url, newBlog.url);
+  assert.strictEqual(response.body.likes, newBlog.likes);
+
+  const blogsAfter = await api.get("/api/blogs");
+  assert.strictEqual(blogsAfter.body.length, initialBlogs.length + 1);
+
+  const savedBlog = await Blog.findById(response.body.id);
+
+  assert.ok(savedBlog, "Blog should save in database");
+
+  assert.strictEqual(savedBlog.title, newBlog.title);
+  assert.strictEqual(savedBlog.author, newBlog.author);
+  assert.strictEqual(savedBlog.url, newBlog.url);
+  assert.strictEqual(savedBlog.likes, newBlog.likes);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
