@@ -134,6 +134,25 @@ describe("Create a new blog", () => {
     assert.strictEqual(savedBlog.likes, newBlog.likes);
   });
 
+  test("When successful create a blog, creator id is same with token user id", async () => {
+    const token = await getLoginToken();
+    const user = await User.findOne({ username: "slmnpr" });
+
+    const newBlog = createTestNewBlog();
+
+    const response = await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+      .expect("Content-Type", /application\/json/);
+
+    assert.ok(response.body.id);
+    assert.ok(response.body.user);
+
+    assert.strictEqual(response.body.user, user.id);
+  });
+
   test("If likes is missing, default set to 0", async () => {
     const newBlog = createTestNewBlog();
     delete newBlog.likes;
@@ -220,6 +239,7 @@ describe("Update blog", () => {
   beforeEach(async () => {
     await createTestUser();
   });
+
   test("Change likes to 25", async () => {
     const newBlog = createTestNewBlog(
       "Test blog",

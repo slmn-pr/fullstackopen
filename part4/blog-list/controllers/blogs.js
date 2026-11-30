@@ -1,6 +1,5 @@
 const blogRouter = require("express").Router();
 const Blog = require("../models/blog");
-const User = require("../models/users");
 const { userExtractor } = require("../utils/middleware");
 
 // Get all blogs
@@ -80,7 +79,7 @@ blogRouter.put("/:id", userExtractor, async (request, response) => {
 
   if (blog.user.toString() !== request.user._id.toString()) {
     return response.status(403).json({
-      error: "You are not allowed to delete this blog",
+      error: "You are not allowed to update this blog",
     });
   }
   const updatedBlog = await Blog.findByIdAndUpdate(
