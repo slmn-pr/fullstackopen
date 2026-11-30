@@ -7,9 +7,11 @@ const MONGODB_URI =
     : process.env.MONGODB_URI;
 
 const SALT_ROUND = 10;
+const SECRET_KEY = process.env.SECRET_KEY;
 
 module.exports = {
   PORT,
   MONGODB_URI,
   SALT_ROUND,
+  SECRET_KEY,
 };

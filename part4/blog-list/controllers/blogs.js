@@ -1,6 +1,7 @@
 const blogRouter = require("express").Router();
 const Blog = require("../models/blog");
 const User = require("../models/users");
+const { userExtractor } = require("../utils/middleware");
 
 // Get all blogs
 blogRouter.get("/", async (request, response) => {
@@ -9,40 +10,79 @@ blogRouter.get("/", async (request, response) => {
 });
 
 // Create a new blog
-blogRouter.post("/", async (request, response) => {
+blogRouter.post("/", userExtractor, async (request, response) => {
   const { title, url } = request.body;
 
-  if (!title) return response.status(400).json({ error: "Title is missing!" });
-  if (!url) return response.status(400).json({ error: "Url is missing!" });
+  if (!title) {
+    return response.status(400).json({
+      error: "Title is missing!",
+    });
+  }
 
-  const defaultUser = await User.findOne();
-  if (!defaultUser)
-    return response
-      .status(500)
-      .json({ error: "There is no user to assign blog to it" });
+  if (!url) {
+    return response.status(400).json({
+      error: "Url is missing!",
+    });
+  }
 
   const newBlog = {
     ...request.body,
-    user: defaultUser._id,
+    user: request.user._id,
   };
 
   const blog = new Blog(newBlog);
 
   const result = await blog.save();
-  defaultUser.blogs = defaultUser.blogs.concat(result._id);
-  await defaultUser.save();
+
+  request.user.blogs = request.user.blogs.concat(result._id);
+
+  await request.user.save();
 
   return response.status(201).json(result);
 });
 
 // Delete a blog
-blogRouter.delete("/:id", async (request, response) => {
+blogRouter.delete("/:id", userExtractor, async (request, response) => {
+  const blog = await Blog.findById(request.params.id);
+
+  if (!blog) {
+    return response.status(404).json({
+      error: "Blog not found",
+    });
+  }
+
+  if (blog.user.toString() !== request.user._id.toString()) {
+    return response.status(403).json({
+      error: "You are not allowed to delete this blog",
+    });
+  }
+
   await Blog.findByIdAndDelete(request.params.id);
+
+  request.user.blogs = request.user.blogs.filter(
+    (blogId) => blogId.toString() !== request.params.id,
+  );
+
+  await request.user.save();
+
   return response.status(204).end();
 });
 
-// Get a blog
-blogRouter.put("/:id", async (request, response) => {
+// update a blog
+blogRouter.put("/:id", userExtractor, async (request, response) => {
+  const blog = await Blog.findById(request.params.id);
+
+  if (!blog) {
+    return response.status(404).json({
+      error: "Blog not found",
+    });
+  }
+
+  if (blog.user.toString() !== request.user._id.toString()) {
+    return response.status(403).json({
+      error: "You are not allowed to delete this blog",
+    });
+  }
   const updatedBlog = await Blog.findByIdAndUpdate(
     request.params.id,
     request.body,

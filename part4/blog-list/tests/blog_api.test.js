@@ -6,15 +6,6 @@ const app = require("../app");
 const Blog = require("../models/blog");
 const User = require("../models/users");
 
-function createTestNewBlog(
-  title = `New Test - ${Date.now()}`,
-  author = "Salman dev",
-  url = "https://example.com",
-  likes = 0,
-) {
-  return { title, author, url, likes };
-}
-
 const { MONGODB_URI } = require("../utils/config");
 
 const api = supertest(app);
@@ -39,6 +30,40 @@ const initialBlogs = [
     likes: 15,
   },
 ];
+
+function createTestNewBlog(
+  title = `New Test - ${Date.now()}`,
+  author = "Salman dev",
+  url = "https://example.com",
+  likes = 0,
+) {
+  return { title, author, url, likes };
+}
+
+async function getLoginToken() {
+  const loginResponse = await api
+    .post("/api/login")
+    .send({
+      username: "slmnpr",
+      password: "123456789",
+    })
+    .expect(200);
+
+  return loginResponse.body.token;
+}
+
+async function createTestUser() {
+  await User.deleteMany({});
+
+  await api
+    .post("/api/users")
+    .send({
+      name: "Salman Soleimanpout",
+      username: "slmnpr",
+      password: "123456789",
+    })
+    .expect(201);
+}
 
 before(async () => {
   await mongoose.connect(MONGODB_URI, { family: 4 });
@@ -69,11 +94,23 @@ describe("Get blogs", () => {
 });
 
 describe("Create a new blog", () => {
-  test("Successfully add a new blog, and increase blogs in database", async () => {
+  beforeEach(async () => {
+    await createTestUser();
+  });
+
+  test("Creating a blog fails without token", async () => {
     const newBlog = createTestNewBlog();
 
+    await api.post("/api/blogs").send(newBlog).expect(401);
+  });
+
+  test("Successfully add a new blog, and increase blogs in database", async () => {
+    const token = await getLoginToken();
+
+    const newBlog = createTestNewBlog();
     const response = await api
       .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect("Content-Type", /application\/json/);
@@ -101,8 +138,11 @@ describe("Create a new blog", () => {
     const newBlog = createTestNewBlog();
     delete newBlog.likes;
 
+    const token = await getLoginToken();
+
     const response = await api
       .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect("Content-Type", /application\/json/);
@@ -114,33 +154,55 @@ describe("Create a new blog", () => {
     const newBlog = createTestNewBlog();
     delete newBlog.title;
 
-    await api.post("/api/blogs").send(newBlog).expect(400);
+    const token = await getLoginToken();
+
+    await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(400);
   });
 
   test("Create blog without url is rejected", async () => {
     const newBlog = createTestNewBlog();
     delete newBlog.url;
 
-    await api.post("/api/blogs").send(newBlog).expect(400);
+    const token = await getLoginToken();
+
+    await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(400);
   });
 });
 
 describe("Delete blog", () => {
+  beforeEach(async () => {
+    await createTestUser();
+  });
+
   test("Delete a blog, with status 204", async () => {
     const beforeBlogs = await api
       .get("/api/blogs")
       .expect(200)
       .expect("Content-Type", /application\/json/);
 
+    const token = await getLoginToken();
+
     const newBlog = createTestNewBlog();
     const addedBlog = await api
       .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect("Content-Type", /application\/json/);
 
     // Delete created blog
-    await api.delete(`/api/blogs/${addedBlog.body.id}`).expect(204);
+    await api
+      .delete(`/api/blogs/${addedBlog.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .expect(204);
 
     const afterBlogs = await api
       .get("/api/blogs")
@@ -155,6 +217,9 @@ describe("Delete blog", () => {
 });
 
 describe("Update blog", () => {
+  beforeEach(async () => {
+    await createTestUser();
+  });
   test("Change likes to 25", async () => {
     const newBlog = createTestNewBlog(
       "Test blog",
@@ -163,8 +228,10 @@ describe("Update blog", () => {
       5,
     );
 
+    const token = await getLoginToken();
     const addedBlog = await api
       .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
       .send(newBlog)
       .expect(201)
       .expect("Content-Type", /application\/json/);
@@ -172,6 +239,7 @@ describe("Update blog", () => {
     // update likes
     const updatedBlog = await api
       .put(`/api/blogs/${addedBlog.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
       .send({ likes: 25 })
       .expect(200)
       .expect("Content-Type", /application\/json/);
@@ -290,6 +358,80 @@ describe("Create a new User", () => {
 
     const users = await User.find({ username: newUser.username });
     assert.strictEqual(users.length, 1);
+  });
+});
+
+describe("Login", () => {
+  beforeEach(async () => {
+    await User.deleteMany({});
+
+    const userResponse = await api
+      .post("/api/users")
+      .send({
+        name: "Salman Soleimanpout",
+        username: "slmnpr",
+        password: "123456789",
+      })
+      .expect(201);
+
+    const savedUser = await User.findOne({ username: "slmnpr" });
+  });
+
+  test("Login successful and get jwt token", async () => {
+    const result = await api
+      .post("/api/login")
+      .send({
+        username: "slmnpr",
+        password: "123456789",
+      })
+      .expect(200);
+
+    assert.ok(result.body.token);
+    assert.ok(result.body.username);
+    assert.ok(result.body.name);
+
+    assert.strictEqual(result.body.username, "slmnpr");
+    assert.strictEqual(result.body.name, "Salman Soleimanpout");
+  });
+
+  test("Login fails with empty password", async () => {
+    await api
+      .post("/api/login")
+      .send({
+        username: "slmnpr",
+        password: "",
+      })
+      .expect(400);
+  });
+
+  test("Login fails with empty username", async () => {
+    await api
+      .post("/api/login")
+      .send({
+        username: "",
+        password: "wrong-password",
+      })
+      .expect(400);
+  });
+
+  test("Login fails with wrong password", async () => {
+    await api
+      .post("/api/login")
+      .send({
+        username: "slmnpr",
+        password: "wrong-password",
+      })
+      .expect(401);
+  });
+
+  test("Login fails with wrong username", async () => {
+    await api
+      .post("/api/login")
+      .send({
+        username: "wrong-user",
+        password: "123456789",
+      })
+      .expect(401);
   });
 });
 
