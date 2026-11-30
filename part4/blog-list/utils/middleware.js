@@ -42,9 +42,7 @@ async function userExtractor(request, response, next) {
 
     next();
   } catch (error) {
-    return response.status(401).json({
-      error: "Invalid token",
-    });
+    next(error);
   }
 }
 
