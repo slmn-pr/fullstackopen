@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import LoginForm from "./components/LoginForm";
 import Blog from "./components/Blog";
@@ -6,27 +6,49 @@ import Blog from "./components/Blog";
 import loginService from "./services/login";
 import blogService from "./services/blogs";
 
+const LOGGED_IN_LOCAL_STORAGE_KEY = "loggedInUser";
+
 const App = () => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const loggedInUser = window.localStorage.getItem(
+      LOGGED_IN_LOCAL_STORAGE_KEY,
+    );
+
+    return loggedInUser ? JSON.parse(loggedInUser) : null;
+  });
   const [blogs, setBlogs] = useState([]);
 
   const handleLogin = async (credentials) => {
     try {
       const loggedInUser = await loginService.login(credentials);
 
-      setUser(loggedInUser);
+      window.localStorage.setItem(
+        LOGGED_IN_LOCAL_STORAGE_KEY,
+        JSON.stringify(loggedInUser),
+      );
 
-      const blogs = await blogService.getAll();
-      setBlogs(blogs);
+      setUser(loggedInUser);
     } catch (error) {
       console.error(error);
     }
   };
 
   const handleLogout = () => {
+    window.localStorage.removeItem(LOGGED_IN_LOCAL_STORAGE_KEY);
+
     setUser(null);
     setBlogs([]);
   };
+
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      if (!user) return;
+      const blogs = await blogService.getAll();
+      setBlogs(blogs);
+    };
+
+    fetchBlogs();
+  }, [user]);
 
   if (user === null) {
     return <LoginForm onLogin={handleLogin} />;
