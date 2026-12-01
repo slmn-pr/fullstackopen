@@ -7,6 +7,7 @@ import BlogForm from "./components/BlogForm";
 import loginService from "./services/login";
 import blogService from "./services/blogs";
 import { LOGGED_IN_LOCAL_STORAGE_KEY } from "./utils/api";
+import Alert from "./components/Alert";
 
 const App = () => {
   const [user, setUser] = useState(() => {
@@ -17,6 +18,11 @@ const App = () => {
     return loggedInUser ? JSON.parse(loggedInUser) : null;
   });
   const [blogs, setBlogs] = useState([]);
+  const [alert, setAlert] = useState({
+    show: false,
+    message: "",
+    successful: false,
+  });
 
   const handleLogin = async (credentials) => {
     try {
@@ -28,8 +34,20 @@ const App = () => {
       );
 
       setUser(loggedInUser);
+
+      setAlert({
+        show: false,
+        message: "",
+        successful: false,
+      });
     } catch (error) {
-      console.error(error);
+      setAlert({
+        show: true,
+        message: error.response?.data?.error ?? "Login failed",
+        successful: false,
+      });
+
+      throw error;
     }
   };
 
@@ -41,9 +59,26 @@ const App = () => {
   };
 
   const handleCreateBlog = async (blog) => {
-    const createdBlog = await blogService.create(blog);
+    try {
+      const createdBlog = await blogService.create(blog);
 
-    setBlogs((prev) => prev.concat(createdBlog));
+      setBlogs((prev) => prev.concat(createdBlog));
+      setAlert({
+        show: true,
+        message: `Blog "${createdBlog.title}" created successfully`,
+        successful: true,
+      });
+    } catch (error) {
+      console.error("[handleCreateBlog] error:", error);
+
+      setAlert({
+        show: true,
+        message: error.response?.data?.error ?? "Creating blog failed",
+        successful: false,
+      });
+
+      throw error;
+    }
   };
 
   useEffect(() => {
@@ -56,13 +91,32 @@ const App = () => {
     fetchBlogs();
   }, [user]);
 
+  // Alert auto dismiss
+  useEffect(() => {
+    if (!alert.show) return;
+
+    const timeoutId = setTimeout(() => {
+      setAlert({
+        show: false,
+        message: "",
+        successful: false,
+      });
+    }, 5000);
+
+    return () => clearTimeout(timeoutId);
+  }, [alert]);
+
   if (user === null) {
-    return <LoginForm onLogin={handleLogin} />;
+    return <LoginForm onLogin={handleLogin} alert={alert} />;
   }
 
   return (
     <div>
       <h2>blogs</h2>
+
+      {alert.show && (
+        <Alert message={alert.message} success={alert.successful} />
+      )}
 
       <p>
         {user.name} logged in

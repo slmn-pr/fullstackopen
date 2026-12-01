@@ -1,24 +1,33 @@
 import { useState } from "react";
+import Alert from "./Alert";
 
-const LoginForm = ({ onLogin }) => {
+const LoginForm = ({ onLogin, alert }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLogin = async (event) => {
     event.preventDefault();
 
-    await onLogin({
-      username,
-      password,
-    });
+    try {
+      await onLogin({
+        username,
+        password,
+      });
 
-    setUsername("");
-    setPassword("");
+      setUsername("");
+      setPassword("");
+    } catch (error) {
+      console.error("[LoginForm] Login failed:", error);
+    }
   };
 
   return (
     <div>
       <h2>Log in to application</h2>
+
+      {alert.show && (
+        <Alert message={alert.message} success={alert.successful} />
+      )}
 
       <form onSubmit={handleLogin}>
         <div>
