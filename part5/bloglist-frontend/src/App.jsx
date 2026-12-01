@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 
 import LoginForm from "./components/LoginForm";
 import Blog from "./components/Blog";
+import BlogForm from "./components/BlogForm";
 
 import loginService from "./services/login";
 import blogService from "./services/blogs";
-
-const LOGGED_IN_LOCAL_STORAGE_KEY = "loggedInUser";
+import { LOGGED_IN_LOCAL_STORAGE_KEY } from "./utils/api";
 
 const App = () => {
   const [user, setUser] = useState(() => {
@@ -40,6 +40,12 @@ const App = () => {
     setBlogs([]);
   };
 
+  const handleCreateBlog = async (blog) => {
+    const createdBlog = await blogService.create(blog);
+
+    setBlogs((prev) => prev.concat(createdBlog));
+  };
+
   useEffect(() => {
     const fetchBlogs = async () => {
       if (!user) return;
@@ -62,6 +68,8 @@ const App = () => {
         {user.name} logged in
         <button onClick={handleLogout}>Logout</button>
       </p>
+
+      <BlogForm onCreate={handleCreateBlog} />
 
       {blogs.map((blog) => (
         <Blog key={blog.id} blog={blog} />
