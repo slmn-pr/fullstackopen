@@ -21,29 +21,35 @@ async function userExtractor(request, response, next) {
     });
   }
 
+  let decodedToken;
   try {
-    const decodedToken = jwt.verify(request.token, SECRET_KEY);
-
-    if (!decodedToken.id) {
-      return response.status(401).json({
-        error: "Token is invalid",
-      });
-    }
-
-    const user = await User.findById(decodedToken.id);
-
-    if (!user) {
-      return response.status(401).json({
-        error: "User not found",
-      });
-    }
-
-    request.user = user;
-
-    next();
+    decodedToken = jwt.verify(request.token, SECRET_KEY);
   } catch (error) {
-    next(error);
+    return response.status(401).json({ error: "Invalid token" });
   }
+
+  if (!decodedToken.id) {
+    return response.status(401).json({
+      error: "Token is invalid",
+    });
+  }
+
+  let user;
+  try {
+    user = await User.findById(decodedToken.id);
+  } catch (error) {
+    return next(error);
+  }
+
+  if (!user) {
+    return response.status(401).json({
+      error: "User not found",
+    });
+  }
+
+  request.user = user;
+
+  next();
 }
 
 module.exports = { tokenExtractor, userExtractor };

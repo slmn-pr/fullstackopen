@@ -233,6 +233,69 @@ describe("Delete blog", () => {
 
     assert.strictEqual(afterBlogs.body.length, beforeBlogs.body.length);
   });
+
+  test("Other User can't delete other user blogs", async () => {
+    // Create a normal blog
+    const token = await getLoginToken();
+    const newBlog = createTestNewBlog();
+    const response = await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+      .expect("Content-Type", /application\/json/);
+
+    assert.ok(response.body.id);
+
+    // Create another user
+    const newUser = {
+      name: "Test User",
+      username: "test_delete_user",
+      password: "123456789",
+    };
+    await api.post("/api/users").send(newUser).expect(201);
+
+    const person1Token = await api
+      .post("/api/login")
+      .send({
+        username: newUser.username,
+        password: newUser.password,
+      })
+      .expect(200);
+
+    // Try to delete created blog with person1 token
+    await api
+      .delete(`/api/blogs/${response.body.id}`)
+      .set("Authorization", `Bearer ${person1Token.body.token}`)
+      .expect(403);
+
+    const blogAfterAttempt = await Blog.findById(response.body.id);
+    assert.ok(blogAfterAttempt);
+  });
+
+  test("Delete a blog fails without token", async () => {
+    const token = await getLoginToken();
+    const newBlog = createTestNewBlog();
+
+    const newBlogResponse = await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201);
+
+    // Try to delete
+    await api.delete(`/api/blogs/${newBlogResponse.body.id}`).expect(401);
+
+    const blogAfterAttempt = await Blog.findById(newBlogResponse.body.id);
+    assert.ok(blogAfterAttempt);
+  });
+
+  test("Delete blog fails with invalid token", async () => {
+    await api
+      .delete("/api/blogs/someId")
+      .set("Authorization", "Bearer invalid-token")
+      .expect(401);
+  });
 });
 
 describe("Update blog", () => {
