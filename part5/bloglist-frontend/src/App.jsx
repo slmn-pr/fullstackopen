@@ -80,6 +80,33 @@ const App = () => {
       throw error;
     }
   };
+  const handleLike = async (blog) => {
+    console.log("[handleLike] blog", blog);
+
+    const updatedBlog = {
+      ...blog,
+      likes: blog.likes + 1,
+    };
+    try {
+      const returnedBlog = await blogService.update(blog.id, updatedBlog);
+
+      setBlogs((prevBlogs) =>
+        prevBlogs.map((b) => (b.id === returnedBlog.id ? returnedBlog : b)),
+      );
+
+      setAlert({
+        show: true,
+        successful: true,
+        message: "Post liked successfully!",
+      });
+    } catch (error) {
+      setAlert({
+        show: true,
+        successful: false,
+        message: error.response?.data?.error ?? "Like failed!",
+      });
+    }
+  };
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -126,7 +153,7 @@ const App = () => {
       <BlogForm onCreate={handleCreateBlog} />
 
       {blogs.map((blog) => (
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} onLike={handleLike} />
       ))}
     </div>
   );

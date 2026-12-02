@@ -33,6 +33,11 @@ blogRouter.post("/", userExtractor, async (request, response) => {
 
   const result = await blog.save();
 
+  await result.populate("user", {
+    username: 1,
+    name: 1,
+  });
+
   request.user.blogs = request.user.blogs.concat(result._id);
 
   await request.user.save();
@@ -77,7 +82,7 @@ blogRouter.put("/:id", userExtractor, async (request, response) => {
     });
   }
 
-  if (blog.user.toString() !== request.user._id.toString()) {
+  if (!blog.user || blog.user.toString() !== request.user._id.toString()) {
     return response.status(403).json({
       error: "You are not allowed to update this blog",
     });
@@ -88,7 +93,10 @@ blogRouter.put("/:id", userExtractor, async (request, response) => {
     {
       returnDocument: "after",
     },
-  );
+  ).populate("user", {
+    username: 1,
+    name: 1,
+  });
 
   if (!updatedBlog)
     return response.status(404).json({ error: "Blog not found!" });

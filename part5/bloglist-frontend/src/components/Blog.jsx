@@ -8,11 +8,11 @@ const blogStyle = {
   marginBottom: 5,
 };
 
-export default function Blog({ blog }) {
+export default function Blog({ blog, onLike }) {
   const [visible, setVisible] = useState(false);
 
   const toggleVisibility = () => {
-    setVisible(!visible);
+    setVisible((prevVisible) => !prevVisible);
   };
 
   return (
@@ -25,8 +25,10 @@ export default function Blog({ blog }) {
       {visible && (
         <div>
           <p>{blog.url}</p>
-          <p>{blog.likes} likes</p>
-          <button>Like</button>
+          <p>
+            {blog.likes} likes
+            <button onClick={() => onLike(blog)}>Like</button>
+          </p>
         </div>
       )}
     </div>

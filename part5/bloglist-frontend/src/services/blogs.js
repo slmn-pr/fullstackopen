@@ -19,4 +19,16 @@ const create = async (blog) => {
   return response.data;
 };
 
-export default { getAll, create };
+const update = async (id, blog) => {
+  const authToken = getAccessToken();
+  const config = {
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+    },
+  };
+  const response = await axios.put(`${baseUrl}/${id}`, blog, config);
+
+  return response.data;
+};
+
+export default { getAll, create, update };
