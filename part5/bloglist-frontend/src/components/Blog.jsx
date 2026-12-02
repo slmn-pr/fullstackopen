@@ -8,7 +8,7 @@ const blogStyle = {
   marginBottom: 5,
 };
 
-export default function Blog({ blog, onLike }) {
+export default function Blog({ blog, onLike, onDelete, user }) {
   const [visible, setVisible] = useState(false);
 
   const toggleVisibility = () => {
@@ -27,7 +27,12 @@ export default function Blog({ blog, onLike }) {
           <p>{blog.url}</p>
           <p>{blog.likes} likes</p>
           <p>{blog?.user?.name ?? "-"}</p>
+
           <button onClick={() => onLike(blog)}>Like</button>
+
+          {blog.user?.username === user.username && (
+            <button onClick={() => onDelete(blog)}>Delete</button>
+          )}
         </div>
       )}
     </div>

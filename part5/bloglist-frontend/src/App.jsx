@@ -85,8 +85,6 @@ const App = () => {
   };
 
   const handleLike = async (blog) => {
-    console.log("[handleLike] blog", blog);
-
     const updatedBlog = {
       ...blog,
       likes: blog.likes + 1,
@@ -112,6 +110,32 @@ const App = () => {
         show: true,
         successful: false,
         message: error.response?.data?.error ?? "Like failed!",
+      });
+    }
+  };
+
+  const handleDelete = async (blog) => {
+    const confirmed = window.confirm(
+      `Remove blog "${blog.title}" by ${blog.author}?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await blogService.remove(blog.id);
+
+      setBlogs((prevBlogs) => prevBlogs.filter((b) => b.id !== blog.id));
+
+      setAlert({
+        show: true,
+        successful: true,
+        message: "Post deleted successfully!",
+      });
+    } catch (error) {
+      setAlert({
+        show: true,
+        successful: false,
+        message: error.response?.data?.error ?? "Delete post failed!",
       });
     }
   };
@@ -161,7 +185,13 @@ const App = () => {
       <BlogForm onCreate={handleCreateBlog} />
 
       {sortedBlogs.map((blog) => (
-        <Blog key={blog.id} blog={blog} onLike={handleLike} />
+        <Blog
+          key={blog.id}
+          blog={blog}
+          onLike={handleLike}
+          onDelete={handleDelete}
+          user={user}
+        />
       ))}
     </div>
   );
