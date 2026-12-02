@@ -26,7 +26,7 @@ export default function Blog({ blog, onLike }) {
         <div>
           <p>{blog.url}</p>
           <p>{blog.likes} likes</p>
-          <p>{blog.user.name}</p>
+          <p>{blog?.user?.name ?? "-"}</p>
           <button onClick={() => onLike(blog)}>Like</button>
         </div>
       )}

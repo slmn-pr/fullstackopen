@@ -24,6 +24,9 @@ const App = () => {
     successful: false,
   });
 
+  const sortedBlogs = [...blogs].sort(
+    (first, second) => second.likes - first.likes,
+  );
   const handleLogin = async (credentials) => {
     try {
       const loggedInUser = await loginService.login(credentials);
@@ -80,6 +83,7 @@ const App = () => {
       throw error;
     }
   };
+
   const handleLike = async (blog) => {
     console.log("[handleLike] blog", blog);
 
@@ -156,7 +160,7 @@ const App = () => {
 
       <BlogForm onCreate={handleCreateBlog} />
 
-      {blogs.map((blog) => (
+      {sortedBlogs.map((blog) => (
         <Blog key={blog.id} blog={blog} onLike={handleLike} />
       ))}
     </div>
