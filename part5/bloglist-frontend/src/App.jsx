@@ -91,7 +91,11 @@ const App = () => {
       const returnedBlog = await blogService.update(blog.id, updatedBlog);
 
       setBlogs((prevBlogs) =>
-        prevBlogs.map((b) => (b.id === returnedBlog.id ? returnedBlog : b)),
+        prevBlogs.map((b) =>
+          b.id === returnedBlog.id
+            ? { ...b, ...returnedBlog, user: b.user }
+            : b,
+        ),
       );
 
       setAlert({

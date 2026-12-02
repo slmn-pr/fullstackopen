@@ -25,10 +25,9 @@ export default function Blog({ blog, onLike }) {
       {visible && (
         <div>
           <p>{blog.url}</p>
-          <p>
-            {blog.likes} likes
-            <button onClick={() => onLike(blog)}>Like</button>
-          </p>
+          <p>{blog.likes} likes</p>
+          <p>{blog.user.name}</p>
+          <button onClick={() => onLike(blog)}>Like</button>
         </div>
       )}
     </div>
