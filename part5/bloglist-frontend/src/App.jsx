@@ -24,8 +24,6 @@ const App = () => {
     successful: false,
   });
 
-  const [addNew, setAddNew] = useState(false);
-
   const handleLogin = async (credentials) => {
     try {
       const loggedInUser = await loginService.login(credentials);
@@ -70,7 +68,6 @@ const App = () => {
         message: `Blog "${createdBlog.title}" created successfully`,
         successful: true,
       });
-      setAddNew(false);
     } catch (error) {
       console.error("[handleCreateBlog] error:", error);
 
@@ -126,16 +123,11 @@ const App = () => {
         <button onClick={handleLogout}>Logout</button>
       </p>
 
-      {addNew ? (
-        <BlogForm
-          onCreate={handleCreateBlog}
-          onCancel={() => setAddNew(false)}
-        />
-      ) : (
-        <button onClick={() => setAddNew(true)}>Create new blog</button>
-      )}
+      <BlogForm onCreate={handleCreateBlog} />
 
-      {!addNew && blogs.map((blog) => <Blog key={blog.id} blog={blog} />)}
+      {blogs.map((blog) => (
+        <Blog key={blog.id} blog={blog} />
+      ))}
     </div>
   );
 };
