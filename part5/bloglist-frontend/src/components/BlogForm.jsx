@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const BlogForm = ({ onCreate }) => {
+const BlogForm = ({ onCreate, onCancel }) => {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
@@ -42,7 +42,10 @@ const BlogForm = ({ onCreate }) => {
         <input value={url} onChange={({ target }) => setUrl(target.value)} />
       </div>
 
-      <button type="submit">create</button>
+      <button type="submit">Create</button>
+      <button type="button" onClick={onCancel}>
+        Cancel
+      </button>
     </form>
   );
 };
