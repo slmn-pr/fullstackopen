@@ -120,5 +120,35 @@ describe("Blog app", () => {
       // Verify likes increased
       await expect(blogItem).toContainText("1 likes");
     });
+
+    test("A blog can be deleted", async ({ page }) => {
+      await page.getByRole("button", { name: "Create new blog" }).click();
+
+      await page.getByLabel("title").fill(blog.title);
+      await page.getByLabel("author").fill(blog.author);
+      await page.getByLabel("url").fill(blog.url);
+
+      await page.getByRole("button", { name: "Create" }).click();
+
+      // Find the blog
+      const blogItem = page
+        .locator(".blog-item")
+        .filter({ hasText: blog.title });
+
+      // Show blog details
+      await blogItem.getByRole("button", { name: "View" }).click();
+
+      // Show the delete button
+      const deleteBtn = blogItem.getByRole("button", { name: "Delete" });
+      await expect(deleteBtn).toBeVisible();
+
+      page.on("dialog", async (dialog) => {
+        await dialog.accept();
+      });
+
+      await deleteBtn.click();
+
+      await expect(blogItem).not.toBeVisible();
+    });
   });
 });
