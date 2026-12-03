@@ -6,6 +6,12 @@ const testUser = {
   password: "password",
 };
 
+const anotherUser = {
+  name: "Another User",
+  username: "anotheruser",
+  password: "password",
+};
+
 const blog = {
   title: "Test title",
   author: "Test author",
@@ -149,6 +155,59 @@ describe("Blog app", () => {
       await deleteBtn.click();
 
       await expect(blogItem).not.toBeVisible();
+    });
+
+    test("Only the user who created the blog can see the delete button", async ({
+      page,
+      request,
+    }) => {
+      // Create a blog as the first user
+      await page.getByRole("button", { name: "Create new blog" }).click();
+
+      await page.getByLabel("title").fill(blog.title);
+      await page.getByLabel("author").fill(blog.author);
+      await page.getByLabel("url").fill(blog.url);
+
+      await page.getByRole("button", { name: "Create" }).click();
+
+      const blogItem = page
+        .locator(".blog-item")
+        .filter({ hasText: blog.title });
+
+      await blogItem.getByRole("button", { name: "View" }).click();
+
+      // Verify the creator sees the delete button
+      await expect(
+        blogItem.getByRole("button", { name: "Delete" }),
+      ).toBeVisible();
+
+      // Create another user
+      await request.post(`${API_BASE_URL}/users`, {
+        data: anotherUser,
+      });
+
+      // Log out the first user
+      await page.getByRole("button", { name: "Logout" }).click();
+
+      // Log in as the second user
+      await page.getByLabel("username").fill(anotherUser.username);
+      await page.getByLabel("password").fill(anotherUser.password);
+
+      await page.getByRole("button", { name: "Login" }).click();
+
+      await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
+
+      // Find the same blog and open its details
+      const blogItemAsAnotherUser = page
+        .locator(".blog-item")
+        .filter({ hasText: blog.title });
+
+      await blogItemAsAnotherUser.getByRole("button", { name: "View" }).click();
+
+      // Verify the second user cannot see the delete button
+      await expect(
+        blogItemAsAnotherUser.getByRole("button", { name: "Delete" }),
+      ).not.toBeVisible();
     });
   });
 });
