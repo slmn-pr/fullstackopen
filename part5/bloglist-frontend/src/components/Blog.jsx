@@ -16,7 +16,7 @@ export default function Blog({ blog, onLike, onDelete, user }) {
   };
 
   return (
-    <div style={blogStyle}>
+    <div style={blogStyle} className="blog-item">
       <div>
         {blog.title} {blog.author}
         <button onClick={toggleVisibility}>{visible ? "Hide" : "View"}</button>
