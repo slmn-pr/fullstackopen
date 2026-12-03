@@ -6,6 +6,12 @@ const testUser = {
   password: "password",
 };
 
+const blog = {
+  title: "Test title",
+  author: "Test author",
+  url: "http://example.com",
+};
+
 describe("Blog app", () => {
   beforeEach(async ({ page, request }) => {
     await request.post("http://localhost:3001/api/testing/reset");
@@ -51,5 +57,38 @@ describe("Blog app", () => {
     ).not.toBeVisible();
 
     await expect(page.getByLabel("username")).toBeVisible();
+  });
+
+  describe("When logged in", () => {
+    beforeEach(async ({ page }) => {
+      await expect(
+        page.getByRole("heading", { name: /Log in to application/i }),
+      ).toBeVisible();
+
+      await page.getByLabel("username").fill(testUser.username);
+      await page.getByLabel("password").fill(testUser.password);
+
+      await page.getByRole("button", { name: "Login" }).click();
+
+      await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
+    });
+
+    test("A new bog can be created", async ({ page }) => {
+      await page.getByRole("button", { name: "Create new blog" }).click();
+
+      await page.getByLabel("title").fill(blog.title);
+      await page.getByLabel("author").fill(blog.author);
+      await page.getByLabel("url").fill(blog.url);
+
+      await page.getByRole("button", { name: "Create" }).click();
+
+      await expect(
+        page.locator(".blog-header").filter({ hasText: blog.title }),
+      ).toBeVisible();
+
+      await expect(page.getByLabel("title")).not.toBeVisible();
+      await expect(page.getByLabel("author")).not.toBeVisible();
+      await expect(page.getByLabel("url")).not.toBeVisible();
+    });
   });
 });
