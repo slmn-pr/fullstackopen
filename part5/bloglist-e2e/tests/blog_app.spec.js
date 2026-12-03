@@ -68,6 +68,24 @@ describe("Blog app", () => {
   });
 
   describe("When logged in", () => {
+    const blogs = [
+      {
+        title: "Blog A",
+        author: "Author A",
+        url: "http://example.com/a",
+      },
+      {
+        title: "Blog B",
+        author: "Author B",
+        url: "http://example.com/b",
+      },
+      {
+        title: "Blog C",
+        author: "Author C",
+        url: "http://example.com/c",
+      },
+    ];
+
     beforeEach(async ({ page }) => {
       await expect(
         page.getByRole("heading", { name: /Log in to application/i }),
@@ -208,6 +226,63 @@ describe("Blog app", () => {
       await expect(
         blogItemAsAnotherUser.getByRole("button", { name: "Delete" }),
       ).not.toBeVisible();
+    });
+
+    test("blogs are ordered by likes", async ({ page }) => {
+      const blogs = [
+        {
+          title: "Blog A",
+          author: "Author A",
+          url: "http://example.com/a",
+        },
+        {
+          title: "Blog B",
+          author: "Author B",
+          url: "http://example.com/b",
+        },
+        {
+          title: "Blog C",
+          author: "Author C",
+          url: "http://example.com/c",
+        },
+      ];
+
+      // Create three blogs through the UI
+      for (const blog of blogs) {
+        await page.getByRole("button", { name: "Create new blog" }).click();
+
+        await page.getByLabel("title").fill(blog.title);
+        await page.getByLabel("author").fill(blog.author);
+        await page.getByLabel("url").fill(blog.url);
+
+        await page.getByRole("button", { name: "Create" }).click();
+      }
+
+      // Give Blog A one like, Blog B two likes, Blog C three likes
+      for (let i = 0; i < blogs.length; i++) {
+        const blogItem = page
+          .locator(".blog-item")
+          .filter({ hasText: blogs[i].title });
+
+        await blogItem.getByRole("button", { name: "View" }).click();
+
+        const likeButton = blogItem.getByRole("button", { name: "Like" });
+
+        for (let j = 0; j <= i; j++) {
+          await likeButton.click();
+
+          await expect(blogItem).toContainText(`${j + 1} likes`);
+        }
+      }
+
+      // Verify the blogs are ordered by likes
+      const blogItems = page.locator(".blog-item");
+
+      await expect(blogItems).toHaveCount(3);
+
+      await expect(blogItems.nth(0)).toContainText("Blog C");
+      await expect(blogItems.nth(1)).toContainText("Blog B");
+      await expect(blogItems.nth(2)).toContainText("Blog A");
     });
   });
 });
