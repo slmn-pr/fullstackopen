@@ -12,11 +12,13 @@ const blog = {
   url: "http://example.com",
 };
 
+const API_BASE_URL = "http://localhost:3001/api";
+
 describe("Blog app", () => {
   beforeEach(async ({ page, request }) => {
-    await request.post("http://localhost:3001/api/testing/reset");
+    await request.post(`${API_BASE_URL}/testing/reset`);
 
-    await request.post("http://localhost:3001/api/users", {
+    await request.post(`${API_BASE_URL}/users`, {
       data: testUser,
     });
 
@@ -89,6 +91,34 @@ describe("Blog app", () => {
       await expect(page.getByLabel("title")).not.toBeVisible();
       await expect(page.getByLabel("author")).not.toBeVisible();
       await expect(page.getByLabel("url")).not.toBeVisible();
+    });
+
+    test("A blog can be liked", async ({ page }) => {
+      // Create a new blog through the UI
+      await page.getByRole("button", { name: "Create new blog" }).click();
+
+      await page.getByLabel("title").fill(blog.title);
+      await page.getByLabel("author").fill(blog.author);
+      await page.getByLabel("url").fill(blog.url);
+
+      await page.getByRole("button", { name: "Create" }).click();
+
+      // Find the blog
+      const blogItem = page
+        .locator(".blog-item")
+        .filter({ hasText: blog.title });
+
+      // Show blog details
+      await blogItem.getByRole("button", { name: "View" }).click();
+
+      // Verify initial likes
+      await expect(blogItem).toContainText("0 likes");
+
+      // Like the blog
+      await blogItem.getByRole("button", { name: "Like" }).click();
+
+      // Verify likes increased
+      await expect(blogItem).toContainText("1 likes");
     });
   });
 });
