@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 
-import LoginForm from "./components/LoginForm";
-import Blog from "./components/Blog";
-import BlogForm from "./components/BlogForm";
-
 import loginService from "./services/login";
 import blogService from "./services/blogs";
 import { LOGGED_IN_LOCAL_STORAGE_KEY } from "./utils/api";
-import Alert from "./components/Alert";
+import BlogsView from "./views/Blog";
+import LoginView from "./views/Login";
+
+import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
 
 const App = () => {
+  const navigate = useNavigate();
+
   const [user, setUser] = useState(() => {
     const loggedInUser = window.localStorage.getItem(
       LOGGED_IN_LOCAL_STORAGE_KEY,
@@ -24,9 +25,6 @@ const App = () => {
     successful: false,
   });
 
-  const sortedBlogs = [...blogs].sort(
-    (first, second) => second.likes - first.likes,
-  );
   const handleLogin = async (credentials) => {
     try {
       const loggedInUser = await loginService.login(credentials);
@@ -37,6 +35,7 @@ const App = () => {
       );
 
       setUser(loggedInUser);
+      navigate("/");
 
       setAlert({
         show: false,
@@ -59,6 +58,8 @@ const App = () => {
 
     setUser(null);
     setBlogs([]);
+
+    navigate("/");
   };
 
   const handleCreateBlog = async (blog) => {
@@ -165,34 +166,50 @@ const App = () => {
     return () => clearTimeout(timeoutId);
   }, [alert]);
 
-  if (user === null) {
-    return <LoginForm onLogin={handleLogin} alert={alert} />;
-  }
-
   return (
     <div>
-      <h2>blogs</h2>
+      <nav>
+        <Link to="/">Blogs</Link>{" "}
+        {user ? (
+          <>
+            <span>{user.name} logged in</span>{" "}
+            <button onClick={handleLogout}>Logout</button>
+          </>
+        ) : (
+          <Link to="/login">Login</Link>
+        )}
+      </nav>
 
-      {alert.show && (
-        <Alert message={alert.message} success={alert.successful} />
-      )}
-
-      <p>
-        {user.name} logged in
-        <button onClick={handleLogout}>Logout</button>
-      </p>
-
-      <BlogForm onCreate={handleCreateBlog} />
-
-      {sortedBlogs.map((blog) => (
-        <Blog
-          key={blog.id}
-          blog={blog}
-          onLike={handleLike}
-          onDelete={handleDelete}
-          user={user}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            user ? (
+              <BlogsView
+                handleCreateBlog={handleCreateBlog}
+                handleDelete={handleDelete}
+                handleLike={handleLike}
+                blogs={blogs}
+                user={user}
+                alert={alert}
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
         />
-      ))}
+
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/" />
+            ) : (
+              <LoginView alert={alert} handleLogin={handleLogin} />
+            )
+          }
+        />
+      </Routes>
     </div>
   );
 };
