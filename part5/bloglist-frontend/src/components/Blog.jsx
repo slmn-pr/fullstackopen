@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const blogStyle = {
   paddingTop: 10,
@@ -18,7 +19,10 @@ export default function Blog({ blog, onLike, onDelete, user }) {
   return (
     <div style={blogStyle} className="blog-item">
       <div className="blog-header">
-        {blog.title} {blog.author}
+        <Link to={`/blogs/${blog.id}`}>
+          {blog.title} {blog.author}
+        </Link>
+
         <button onClick={toggleVisibility}>{visible ? "Hide" : "View"}</button>
       </div>
 
@@ -28,7 +32,7 @@ export default function Blog({ blog, onLike, onDelete, user }) {
           <p>{blog.likes} likes</p>
           <p>{blog?.user?.name ?? "-"}</p>
 
-          <button onClick={() => onLike(blog)}>Like</button>
+          {user && <button onClick={() => onLike(blog)}>Like</button>}
 
           {blog.user?.username === user.username && (
             <button onClick={() => onDelete(blog)}>Delete</button>

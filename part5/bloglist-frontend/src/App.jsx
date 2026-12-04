@@ -7,6 +7,7 @@ import BlogsView from "./views/Blog";
 import LoginView from "./views/Login";
 
 import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
+import BlogDetailsView from "./views/BlogDetail";
 
 const App = () => {
   const navigate = useNavigate();
@@ -206,6 +207,17 @@ const App = () => {
               <Navigate to="/" />
             ) : (
               <LoginView alert={alert} handleLogin={handleLogin} />
+            )
+          }
+        />
+
+        <Route
+          path="/blogs/:id"
+          element={
+            user ? (
+              <BlogDetailsView blogs={blogs} user={user} onLike={handleLike} />
+            ) : (
+              <Navigate to="/login" />
             )
           }
         />
