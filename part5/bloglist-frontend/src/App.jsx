@@ -74,6 +74,8 @@ const App = () => {
         message: `Blog "${createdBlog.title}" created successfully`,
         successful: true,
       });
+
+      navigate("/");
     } catch (error) {
       console.error("[handleCreateBlog] error:", error);
 
