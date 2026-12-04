@@ -15,17 +15,17 @@ test("form calls onCreate with correct details", async () => {
   );
 
   await user.type(
-    screen.getByRole("textbox", { name: /title/i }),
+    screen.getByRole("textbox", { name: "Title", exact: true }),
     "Test blog title",
   );
 
   await user.type(
-    screen.getByRole("textbox", { name: /author/i }),
+    screen.getByRole("textbox", { name: "Author", exact: true }),
     "Test author",
   );
 
   await user.type(
-    screen.getByRole("textbox", { name: /url/i }),
+    screen.getByRole("textbox", { name: "URL", exact: true }),
     "https://example.com",
   );
 

@@ -49,7 +49,9 @@ const renderBlogDetails = ({
 test("Blog details are shown to an unauthenticated user, but no buttons", () => {
   renderBlogDetails();
 
-  expect(screen.getByText(blog.title)).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: blog.title, level: 1 }),
+  ).toBeInTheDocument();
   expect(screen.getByText(blog.url)).toBeInTheDocument();
   expect(screen.getByText(`${blog.likes} likes`)).toBeInTheDocument();
   expect(screen.getByText(`Added by ${blog.user.name}`)).toBeInTheDocument();

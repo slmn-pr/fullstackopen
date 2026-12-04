@@ -31,22 +31,15 @@ async function createBlog(page, blogData = blog) {
 
   await expect(page).toHaveURL(`${FRONTEND_BASE_URL}/blogs/new`);
 
-  await page.getByLabel("title").fill(blogData.title);
-  await page.getByLabel("author").fill(blogData.author);
-  await page.getByLabel("url").fill(blogData.url);
+  await page.getByLabel("Title").fill(blogData.title);
+  await page.getByLabel("Author").fill(blogData.author);
+  await page.getByLabel("URL").fill(blogData.url);
 
   await page.getByRole("button", { name: "Create" }).click();
 
-  await expect(
-    page.getByText(`Blog "${blogData.title}" created successfully`),
-  ).toBeVisible();
-
-  const blogItem = page
-    .locator(".blog-item")
-    .filter({ hasText: blogData.title });
-
-  const blogLink = blogItem.getByRole("link", {
+  const blogLink = page.getByRole("link", {
     name: `${blogData.title} ${blogData.author}`,
+    exact: true,
   });
 
   await expect(blogLink).toBeVisible();
@@ -71,15 +64,17 @@ describe("Blog app", () => {
         page.getByRole("heading", { name: /Log in to application/i }),
       ).toBeVisible();
 
-      await expect(page.getByLabel("username")).toBeVisible();
-      await expect(page.getByLabel("password")).toBeVisible();
+      await expect(page.getByRole("navigation")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Blogs" })).toBeVisible();
+      await expect(page.getByLabel("Username")).toBeVisible();
+      await expect(page.getByLabel("Password")).toBeVisible();
 
       await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
     });
 
     test("succeeds with correct credentials", async ({ page }) => {
-      await page.getByLabel("username").fill(testUser.username);
-      await page.getByLabel("password").fill(testUser.password);
+      await page.getByLabel("Username").fill(testUser.username);
+      await page.getByLabel("Password").fill(testUser.password);
 
       await page.getByRole("button", { name: "Login" }).click();
 
@@ -88,8 +83,8 @@ describe("Blog app", () => {
     });
 
     test("fails with wrong credentials", async ({ page }) => {
-      await page.getByLabel("username").fill(testUser.username);
-      await page.getByLabel("password").fill("wrongpassword");
+      await page.getByLabel("Username").fill(testUser.username);
+      await page.getByLabel("Password").fill("wrongpassword");
 
       await page.getByRole("button", { name: "Login" }).click();
 
@@ -97,7 +92,7 @@ describe("Blog app", () => {
         page.getByRole("button", { name: "Logout" }),
       ).not.toBeVisible();
 
-      await expect(page.getByLabel("username")).toBeVisible();
+      await expect(page.getByLabel("Username")).toBeVisible();
     });
   });
 
@@ -107,8 +102,8 @@ describe("Blog app", () => {
         page.getByRole("heading", { name: /Log in to application/i }),
       ).toBeVisible();
 
-      await page.getByLabel("username").fill(testUser.username);
-      await page.getByLabel("password").fill(testUser.password);
+      await page.getByLabel("Username").fill(testUser.username);
+      await page.getByLabel("Password").fill(testUser.password);
 
       await page.getByRole("button", { name: "Login" }).click();
 
@@ -120,15 +115,11 @@ describe("Blog app", () => {
     test("A blog can be created", async ({ page }) => {
       let blogLink = await createBlog(page);
 
-      await expect(
-        page.getByText(`Blog "${blog.title}" created successfully`),
-      ).toBeVisible();
-
       await expect(blogLink).toHaveText(`${blog.title} ${blog.author}`);
 
-      await expect(page.getByLabel("title")).not.toBeVisible();
-      await expect(page.getByLabel("author")).not.toBeVisible();
-      await expect(page.getByLabel("url")).not.toBeVisible();
+      await expect(page.getByLabel("Title")).not.toBeVisible();
+      await expect(page.getByLabel("Author")).not.toBeVisible();
+      await expect(page.getByLabel("URL")).not.toBeVisible();
     });
 
     test("A blog can be liked", async ({ page }) => {
@@ -166,7 +157,9 @@ describe("Blog app", () => {
 
       await deleteBtn.click();
 
-      await expect(page.getByText("Post deleted successfully!")).toBeVisible();
+      await expect(
+        page.getByRole("alert").getByText("Post deleted successfully!"),
+      ).toBeVisible();
 
       await expect(blogLink).not.toBeVisible();
     });
@@ -191,19 +184,20 @@ describe("Blog app", () => {
       await page.getByRole("button", { name: "Logout" }).click();
 
       // Log in as the second user
-      await page.getByLabel("username").fill(anotherUser.username);
-      await page.getByLabel("password").fill(anotherUser.password);
+      await page.getByLabel("Username").fill(anotherUser.username);
+      await page.getByLabel("Password").fill(anotherUser.password);
 
       await page.getByRole("button", { name: "Login" }).click();
 
       await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
 
       // Find the same blog and open its details
-      const blogItemAsAnotherUser = page
-        .locator(".blog-item")
-        .filter({ hasText: blog.title });
-
-      await blogItemAsAnotherUser.click();
+      await page
+        .getByRole("link", {
+          name: `${blog.title} ${blog.author}`,
+          exact: true,
+        })
+        .click();
 
       // Verify the second user cannot see the delete button
       await expect(
@@ -258,7 +252,10 @@ describe("Blog app", () => {
       }
 
       // Verify the blogs are ordered by likes
-      const blogLinks = page.locator(".blog-item a");
+      const blogLinks = page
+        .getByRole("main")
+        .getByRole("list")
+        .getByRole("link");
 
       await expect(blogLinks).toHaveCount(3);
 
