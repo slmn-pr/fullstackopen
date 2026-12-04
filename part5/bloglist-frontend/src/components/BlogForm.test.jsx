@@ -2,14 +2,17 @@ import { test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BlogForm from "./BlogForm";
+import { MemoryRouter } from "react-router-dom";
 
 test("form calls onCreate with correct details", async () => {
   const user = userEvent.setup();
   const onCreate = vi.fn();
 
-  render(<BlogForm onCreate={onCreate} />);
-
-  await user.click(screen.getByRole("button", { name: "Create new blog" }));
+  render(
+    <MemoryRouter>
+      <BlogForm onCreate={onCreate} />
+    </MemoryRouter>,
+  );
 
   await user.type(
     screen.getByRole("textbox", { name: /title/i }),
