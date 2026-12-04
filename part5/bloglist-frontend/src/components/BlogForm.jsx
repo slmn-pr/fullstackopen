@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Button, Paper, Stack, TextField } from "@mui/material";
 
 const BlogForm = ({ onCreate }) => {
   const navigate = useNavigate();
@@ -25,39 +26,50 @@ const BlogForm = ({ onCreate }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
-        <label>
-          title
-          <input
-            value={title}
-            onChange={({ target }) => setTitle(target.value)}
-          />
-        </label>
-      </div>
-
-      <div>
-        <label>
-          author
-          <input
-            value={author}
-            onChange={({ target }) => setAuthor(target.value)}
-          />
-        </label>
-      </div>
-
-      <div>
-        <label>
-          url
-          <input value={url} onChange={({ target }) => setUrl(target.value)} />
-        </label>
-      </div>
-
-      <button type="submit">Create</button>
-      <button type="button" onClick={() => navigate("/")}>
-        Cancel
-      </button>
-    </form>
+    <Paper
+      component="form"
+      onSubmit={handleSubmit}
+      elevation={0}
+      sx={{
+        p: { xs: 2.5, sm: 4 },
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 2,
+      }}
+    >
+      <Stack spacing={2.5}>
+        <TextField
+          label="Title"
+          value={title}
+          onChange={({ target }) => setTitle(target.value)}
+          fullWidth
+        />
+        <TextField
+          label="Author"
+          value={author}
+          onChange={({ target }) => setAuthor(target.value)}
+          fullWidth
+        />
+        <TextField
+          label="URL"
+          value={url}
+          onChange={({ target }) => setUrl(target.value)}
+          fullWidth
+        />
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+          <Button type="submit" variant="contained">
+            Create
+          </Button>
+          <Button
+            type="button"
+            variant="outlined"
+            onClick={() => navigate("/")}
+          >
+            Cancel
+          </Button>
+        </Stack>
+      </Stack>
+    </Paper>
   );
 };
 

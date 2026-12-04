@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import Alert from "../components/Alert";
 import Blog from "../components/Blog";
+import { Box, Button, Stack, Typography } from "@mui/material";
 
 export default function BlogsView({
   blogs = [],
@@ -15,28 +16,41 @@ export default function BlogsView({
   );
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-        <h2>blogs</h2>
-        <button onClick={() => navigate("/blogs/new")}>Create new blog</button>
-      </div>
+    <Box>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ mb: 3 }}
+      >
+        <Typography component="h1" variant="h4" fontWeight={700}>
+          Blogs
+        </Typography>
+        <Button
+          onClick={() => navigate("/blogs/new")}
+          variant="contained"
+        >
+          Create new blog
+        </Button>
+      </Stack>
 
       {alert.show && (
         <Alert message={alert.message} success={alert.successful} />
       )}
 
-      <ul style={{ marginTop: 0 }}>
+      <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
         {sortedBlogs.map((blog) => (
-          <li key={blog.id}>
+          <Box component="li" key={blog.id} sx={{ mb: 1.5 }}>
             <Blog
               blog={blog}
               onLike={handleLike}
               onDelete={handleDelete}
               user={user}
             />
-          </li>
+          </Box>
         ))}
-      </ul>
-    </div>
+      </Box>
+    </Box>
   );
 }

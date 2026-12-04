@@ -9,6 +9,7 @@ import LoginView from "./views/Login";
 import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
 import BlogDetailsView from "./views/BlogDetail";
 import CreateBlogView from "./views/CreateBlog";
+import { AppBar, Box, Button, Container, Stack, Toolbar, Typography } from "@mui/material";
 
 const App = () => {
   const navigate = useNavigate();
@@ -173,78 +174,117 @@ const App = () => {
   }, [alert]);
 
   return (
-    <div>
-      <nav>
-        <Link to="/">Blogs</Link>{" "}
-        {user ? (
-          <>
-            <span>{user.name} logged in</span>{" "}
-            <button onClick={handleLogout}>Logout</button>
-          </>
-        ) : (
-          <Link to="/login">Login</Link>
-        )}
-      </nav>
+    <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+      <AppBar
+        component="nav"
+        position="static"
+        color="inherit"
+        elevation={0}
+        sx={{ borderBottom: "1px solid", borderColor: "divider" }}
+      >
+        <Toolbar
+          sx={{
+            width: "100%",
+            maxWidth: 1000,
+            mx: "auto",
+            px: { xs: 2, sm: 3 },
+            py: 1,
+            gap: 2,
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            component={Link}
+            to="/"
+            color="inherit"
+            sx={{ fontWeight: 700, fontSize: "1.1rem", textTransform: "none" }}
+          >
+            Blogs
+          </Button>
+          <Box sx={{ flexGrow: 1 }} />
+          {user ? (
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={{ xs: 1, sm: 2 }}
+              sx={{ ml: "auto", flexWrap: "wrap" }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                {user.name} logged in
+              </Typography>
+              <Button onClick={handleLogout} variant="outlined" size="small">
+                Logout
+              </Button>
+            </Stack>
+          ) : (
+            <Button component={Link} to="/login" variant="outlined" size="small">
+              Login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            user ? (
-              <BlogsView
-                handleCreateBlog={handleCreateBlog}
-                handleDelete={handleDelete}
-                handleLike={handleLike}
-                blogs={blogs}
-                user={user}
-                alert={alert}
-              />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
+      <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              user ? (
+                <BlogsView
+                  handleCreateBlog={handleCreateBlog}
+                  handleDelete={handleDelete}
+                  handleLike={handleLike}
+                  blogs={blogs}
+                  user={user}
+                  alert={alert}
+                />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
 
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to="/" />
-            ) : (
-              <LoginView alert={alert} handleLogin={handleLogin} />
-            )
-          }
-        />
+          <Route
+            path="/login"
+            element={
+              user ? (
+                <Navigate to="/" />
+              ) : (
+                <LoginView alert={alert} handleLogin={handleLogin} />
+              )
+            }
+          />
 
-        <Route
-          path="/blogs/:id"
-          element={
-            user ? (
-              <BlogDetailsView
-                blogs={blogs}
-                user={user}
-                onLike={handleLike}
-                onDelete={handleDelete}
-                alert={alert}
-              />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
+          <Route
+            path="/blogs/:id"
+            element={
+              user ? (
+                <BlogDetailsView
+                  blogs={blogs}
+                  user={user}
+                  onLike={handleLike}
+                  onDelete={handleDelete}
+                  alert={alert}
+                />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
 
-        <Route
-          path="/blogs/new"
-          element={
-            user ? (
-              <CreateBlogView onCreate={handleCreateBlog} alert={alert} />
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
-      </Routes>
-    </div>
+          <Route
+            path="/blogs/new"
+            element={
+              user ? (
+                <CreateBlogView onCreate={handleCreateBlog} alert={alert} />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+        </Routes>
+      </Container>
+    </Box>
   );
 };
 
