@@ -1,14 +1,12 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const BlogForm = ({ onCreate }) => {
-  const [visible, setVisible] = useState(false);
+  const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
-
-  const hideWhenVisible = { display: visible ? "none" : "" };
-  const showWhenVisible = { display: visible ? "" : "none" };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -23,53 +21,43 @@ const BlogForm = ({ onCreate }) => {
     setAuthor("");
     setUrl("");
 
-    setVisible(false);
+    navigate("/");
   };
 
   return (
-    <div>
-      <div style={hideWhenVisible}>
-        <button onClick={() => setVisible(true)}>Create new blog</button>
+    <form onSubmit={handleSubmit}>
+      <div>
+        <label>
+          title
+          <input
+            value={title}
+            onChange={({ target }) => setTitle(target.value)}
+          />
+        </label>
       </div>
-      <div style={showWhenVisible}>
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label>
-              title
-              <input
-                value={title}
-                onChange={({ target }) => setTitle(target.value)}
-              />
-            </label>
-          </div>
 
-          <div>
-            <label>
-              author
-              <input
-                value={author}
-                onChange={({ target }) => setAuthor(target.value)}
-              />
-            </label>
-          </div>
-
-          <div>
-            <label>
-              url
-              <input
-                value={url}
-                onChange={({ target }) => setUrl(target.value)}
-              />
-            </label>
-          </div>
-
-          <button type="submit">Create</button>
-          <button type="button" onClick={() => setVisible(false)}>
-            Cancel
-          </button>
-        </form>
+      <div>
+        <label>
+          author
+          <input
+            value={author}
+            onChange={({ target }) => setAuthor(target.value)}
+          />
+        </label>
       </div>
-    </div>
+
+      <div>
+        <label>
+          url
+          <input value={url} onChange={({ target }) => setUrl(target.value)} />
+        </label>
+      </div>
+
+      <button type="submit">Create</button>
+      <button type="button" onClick={() => navigate("/")}>
+        Cancel
+      </button>
+    </form>
   );
 };
 

@@ -8,6 +8,7 @@ import LoginView from "./views/Login";
 
 import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
 import BlogDetailsView from "./views/BlogDetail";
+import CreateBlogView from "./views/CreateBlog";
 
 const App = () => {
   const navigate = useNavigate();
@@ -133,6 +134,8 @@ const App = () => {
         successful: true,
         message: "Post deleted successfully!",
       });
+
+      navigate("/");
     } catch (error) {
       setAlert({
         show: true,
@@ -215,7 +218,24 @@ const App = () => {
           path="/blogs/:id"
           element={
             user ? (
-              <BlogDetailsView blogs={blogs} user={user} onLike={handleLike} />
+              <BlogDetailsView
+                blogs={blogs}
+                user={user}
+                onLike={handleLike}
+                onDelete={handleDelete}
+                alert={alert}
+              />
+            ) : (
+              <Navigate to="/login" />
+            )
+          }
+        />
+
+        <Route
+          path="/blogs/new"
+          element={
+            user ? (
+              <CreateBlogView onCreate={handleCreateBlog} alert={alert} />
             ) : (
               <Navigate to="/login" />
             )
